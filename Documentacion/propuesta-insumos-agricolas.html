@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Propuesta: Sistema de Ventas Agrícolas WhatsApp</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #2c3e50;
+            background: #f8f9fa;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c2c 100%);
+            color: white;
+            padding: 60px 40px;
+            text-align: center;
+            border-bottom: 5px solid #f39c12;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .logo-area {
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        /* Secciones */
+        .section {
+            padding: 50px 40px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        .section h2 {
+            color: #2d5016;
+            font-size: 2em;
+            margin-bottom: 25px;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .section h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: #f39c12;
+        }
+
+        .section h3 {
+            color: #4a7c2c;
+            font-size: 1.3em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        /* Grid de características */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .feature-card {
+            background: #f0f7e8;
+            padding: 25px;
+            border-radius: 8px;
+            border-left: 4px solid #2d5016;
+        }
+
+        .feature-card h4 {
+            color: #2d5016;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .feature-card p {
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        /* Flujo del sistema */
+        .flow-diagram {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin: 40px 0;
+            gap: 20px;
+        }
+
+        .flow-step {
+            flex: 1;
+            min-width: 150px;
+            background: #f0f7e8;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #2d5016;
+        }
+
+        .flow-step .number {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: #2d5016;
+            color: white;
+            border-radius: 50%;
+            line-height: 40px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .flow-step p {
+            color: #2c3e50;
+            font-size: 0.95em;
+            font-weight: 500;
+        }
+
+        .flow-arrow {
+            text-align: center;
+            font-size: 1.5em;
+            color: #2d5016;
+            flex: 0 0 30px;
+        }
+
+        /* Stack técnico */
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .tech-item {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .tech-item .tech-name {
+            color: #2d5016;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .tech-item p {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        /* Presupuesto */
+        .pricing-section {
+            background: linear-gradient(135deg, #f0f7e8 0%, #e8f5e9 100%);
+            padding: 40px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+
+        .pricing-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .pricing-table th {
+            background: #2d5016;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .pricing-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #d0d7c8;
+        }
+
+        .pricing-table tr:nth-child(even) {
+            background: #f8faf6;
+        }
+
+        .total-row {
+            background: #2d5016;
+            color: white;
+            font-weight: 600;
+            font-size: 1.2em;
+        }
+
+        .total-row td {
+            border-bottom: none;
+            padding: 15px;
+        }
+
+        /* Timeline */
+        .timeline {
+            margin: 30px 0;
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 20px;
+            padding-left: 40px;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            background: #f39c12;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #2d5016;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: 9px;
+            top: 20px;
+            width: 2px;
+            height: calc(100% + 20px);
+            background: #2d5016;
+        }
+
+        .timeline-item:last-child::after {
+            display: none;
+        }
+
+        .timeline-content h4 {
+            color: #2d5016;
+            margin-bottom: 5px;
+        }
+
+        /* CTA */
+        .cta-section {
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c2c 100%);
+            color: white;
+            padding: 50px 40px;
+            text-align: center;
+        }
+
+        .cta-section h2 {
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .cta-section h2::after {
+            background: #f39c12;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: #f39c12;
+            color: #2d5016;
+            padding: 15px 40px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .cta-button:hover {
+            background: #f5b041;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        /* Footer */
+        .footer {
+            background: #2c3e50;
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        /* Utilidades */
+        .highlight {
+            color: #2d5016;
+            font-weight: 600;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            color: #155724;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            color: #856404;
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                box-shadow: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 40px 20px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .section {
+                padding: 30px 20px;
+            }
+
+            .flow-arrow {
+                flex: 0 0 100%;
+                margin: 10px 0;
+            }
+
+            .pricing-table {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo-area">🌾</div>
+            <h1>Sistema Automático de Ventas Agrícolas</h1>
+            <p>Solución WhatsApp + IA para maximizar ventas de insumos</p>
+        </div>
+
+        <!-- Problema & Solución -->
+        <div class="section">
+            <h2>El Desafío</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                <div>
+                    <h3>❌ Situación Actual</h3>
+                    <ul style="margin-left: 20px; margin-top: 15px; line-height: 1.8;">
+                        <li>Consultas manuales en WhatsApp</li>
+                        <li>Respuestas lentas (horas/días)</li>
+                        <li>Sin recomendaciones personalizadas</li>
+                        <li>Pérdida de ventas por inactividad</li>
+                        <li>Gestión manual de pagos</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>✅ Nuestra Solución</h3>
+                    <ul style="margin-left: 20px; margin-top: 15px; line-height: 1.8;">
+                        <li>Respuestas automáticas 24/7</li>
+                        <li>IA analiza necesidades agrícolas</li>
+                        <li>Recomendaciones inteligentes</li>
+                        <li>Cobranza automática</li>
+                        <li>Una persona gestiona todo</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Características -->
+        <div class="section">
+            <h2>Características del Sistema</h2>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h4>📱 Chat Inteligente WhatsApp</h4>
+                    <p>Responde automáticamente a consultas de clientes sobre insumos, recomendaciones y disponibilidad.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h4>🤖 Recomendaciones IA</h4>
+                    <p>Sistema que analiza el cultivo/necesidad del cliente y sugiere los insumos más adecuados.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h4>📦 Catálogo Dinámico</h4>
+                    <p>Fichas técnicas completas: ingredientes activos, dosis, precio, disponibilidad en tiempo real.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h4>💳 Cobro Automático</h4>
+                    <p>Integración MercadoPago: genera enlace de pago, valida transacción, confirma automáticamente.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h4>📊 Panel de Control</h4>
+                    <p>Dashboard para 1 persona: vendidos hoy, ingresos, conversaciones, estadísticas de conversión.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h4>📈 Seguimiento Automático</h4>
+                    <p>Notificación de pago confirmado, preparación de envío, tracking de entrega.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flujo -->
+        <div class="section">
+            <h2>Flujo del Sistema</h2>
+            <div class="flow-diagram">
+                <div class="flow-step">
+                    <div class="number">1</div>
+                    <p>Cliente escribe por WhatsApp</p>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div class="number">2</div>
+                    <p>Sistema identifica necesidad</p>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div class="number">3</div>
+                    <p>IA recomienda insumos</p>
+                </div>
+            </div>
+
+            <div class="flow-diagram">
+                <div class="flow-step">
+                    <div class="number">4</div>
+                    <p>Cliente selecciona productos</p>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div class="number">5</div>
+                    <p>Sistema genera enlace de pago</p>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div class="number">6</div>
+                    <p>Pago confirmado automáticamente</p>
+                </div>
+            </div>
+
+            <div class="flow-diagram">
+                <div class="flow-step">
+                    <div class="number">7</div>
+                    <p>Ticket de entrega generado</p>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div class="number">8</div>
+                    <p>Gestión logística</p>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div class="number">9</div>
+                    <p>Venta completada</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stack Técnico -->
+        <div class="section">
+            <h2>Tecnología</h2>
+            <p style="margin-bottom: 25px;">Stack probado y escalable:</p>
+            
+            <div class="tech-stack">
+                <div class="tech-item">
+                    <div class="tech-name">Evolution API</div>
+                    <p>Integración WhatsApp empresarial, webhooks en tiempo real</p>
+                </div>
+
+                <div class="tech-item">
+                    <div class="tech-name">N8N</div>
+                    <p>Orquestación: Smart Router, validaciones, pagos</p>
+                </div>
+
+                <div class="tech-item">
+                    <div class="tech-name">IA (ChatGPT/Claude)</div>
+                    <p>Recomendaciones personalizadas según cultivo</p>
+                </div>
+
+                <div class="tech-item">
+                    <div class="tech-name">MercadoPago API</div>
+                    <p>Cobros seguros, sin comisión de plataforma</p>
+                </div>
+
+                <div class="tech-item">
+                    <div class="tech-name">Base de Datos</div>
+                    <p>Catálogo de insumos, historial cliente, conversaciones</p>
+                </div>
+
+                <div class="tech-item">
+                    <div class="tech-name">Panel Administrativo</div>
+                    <p>Dashboard React/PHP para gestión central</p>
+                </div>
+            </div>
+
+            <div class="success-box">
+                <strong>✓ Infraestructura:</strong> Todo en VPS con EasyPanel. Escalable, seguro, respaldos diarios.
+            </div>
+        </div>
+
+        <!-- Presupuesto -->
+        <div class="section">
+            <h2>Inversión</h2>
+            
+            <div class="pricing-section">
+                <h3 style="color: #2d5016; margin-top: 0;">Desglose de Desarrollo</h3>
+                
+                <table class="pricing-table">
+                    <thead>
+                        <tr>
+                            <th>Componente</th>
+                            <th>Horas</th>
+                            <th>Descripción</th>
+                            <th>Valor (USD)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Configuración Evolution API</strong></td>
+                            <td>8h</td>
+                            <td>Webhook, tokens, test con clientes reales</td>
+                            <td>$240</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Flujos N8N</strong></td>
+                            <td>20h</td>
+                            <td>Smart Router, IA prompts, validaciones, cobros</td>
+                            <td>$600</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Base de Datos</strong></td>
+                            <td>12h</td>
+                            <td>Diseño, catálogo insumos, historial cliente</td>
+                            <td>$360</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Panel Administrativo</strong></td>
+                            <td>16h</td>
+                            <td>Dashboard, reportes, gestión inventario</td>
+                            <td>$480</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Testing & Documentación</strong></td>
+                            <td>8h</td>
+                            <td>QA, manual operación, capacitación</td>
+                            <td>$240</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td><strong>TOTAL DESARROLLO</strong></td>
+                            <td><strong>64h</strong></td>
+                            <td><strong>Proyecto llave en mano</strong></td>
+                            <td><strong>$1,344 USD</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div style="margin-top: 30px; padding-top: 30px; border-top: 3px solid #f39c12; text-align: center;">
+                    <h3 style="color: #2d5016; font-size: 1.8em; margin-bottom: 15px;">Forma de Pago</h3>
+                    <div style="font-size: 1.3em; color: #2d5016; font-weight: 700; margin-bottom: 30px;">
+                        COSTO TOTAL: <span style="color: #f39c12; font-size: 1.4em;">$1,344 USD</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+                        <div style="background: linear-gradient(135deg, #2d5016 0%, #4a7c2c 100%); color: white; padding: 30px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);">
+                            <div style="font-size: 0.95em; margin-bottom: 10px; opacity: 0.9;">50% ADELANTO</div>
+                            <div style="font-size: 2.2em; font-weight: 700;">$672 USD</div>
+                            <div style="font-size: 0.9em; margin-top: 10px; opacity: 0.85;">Al firmar el contrato</div>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #f39c12 0%, #f5b041 100%); color: white; padding: 30px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);">
+                            <div style="font-size: 0.95em; margin-bottom: 10px; opacity: 0.9;">50% EN ENTREGA</div>
+                            <div style="font-size: 2.2em; font-weight: 700;">$672 USD</div>
+                            <div style="font-size: 0.9em; margin-top: 10px; opacity: 0.85;">Semana 4 - Sistema en vivo</div>
+                        </div>
+                    </div>
+
+                    <div style="background: #e8f5e9; border-left: 4px solid #f39c12; padding: 15px; border-radius: 4px; margin-bottom: 25px;">
+                        <p style="color: #2d5016; font-weight: 600; margin-bottom: 5px;">✓ Incluye</p>
+                        <p style="color: #555; font-size: 0.95em;">64 horas de desarrollo, hosting en VPS, capacitación y 30 días de soporte post-lanzamiento.</p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; padding-top: 25px; border-top: 2px solid #2d5016;">
+                    <h4 style="color: #2d5016;">Costos Operativos Mensuales</h4>
+                    <table class="pricing-table" style="margin-top: 15px;">
+                        <tr>
+                            <td style="width: 60%;"><strong>Evolution API (licencia)</strong></td>
+                            <td style="text-align: right;"><strong>$49/mes</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>N8N Cloud (o VPS incluido)</strong></td>
+                            <td style="text-align: right;"><strong>$30/mes*</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>MercadoPago (comisión por venta)</strong></td>
+                            <td style="text-align: right;"><strong>3.99% + $0.30</strong></td>
+                        </tr>
+                        <tr style="background: #f8faf6;">
+                            <td><strong>TOTAL (sin comisiones)</strong></td>
+                            <td style="text-align: right;"><strong>$79/mes</strong></td>
+                        </tr>
+                    </table>
+                    <p style="font-size: 0.9em; color: #666; margin-top: 10px;">*Si está en VPS actual, incluido sin costo adicional</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="section">
+            <h2>Cronograma</h2>
+            
+            <div class="timeline">
+                <div class="timeline-item">
+                    <h4>Semana 1: Descubrimiento</h4>
+                    <p>Catálogo de insumos (marcas, precios, fichas técnicas), estructura de datos, test WhatsApp.</p>
+                </div>
+
+                <div class="timeline-item">
+                    <h4>Semana 2: Desarrollo Backend</h4>
+                    <p>Evolution API, N8N flujos, base de datos, integración MercadoPago.</p>
+                </div>
+
+                <div class="timeline-item">
+                    <h4>Semana 3: Panel & Testing</h4>
+                    <p>Panel administrativo, testing completo, capacitación operacional.</p>
+                </div>
+
+                <div class="timeline-item">
+                    <h4>Semana 4: Lanzamiento</h4>
+                    <p>Deploy en producción, pruebas con clientes reales, ajustes finales.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Próximos Pasos -->
+        <div class="section">
+            <h2>Próximos Pasos</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 25px;">
+                <div style="text-align: center; padding: 20px; background: #f0f7e8; border-radius: 8px;">
+                    <h4 style="color: #2d5016; margin-bottom: 10px;">1️⃣ Reunión Inicial</h4>
+                    <p style="font-size: 0.95em;">Confirmamos catálogo de insumos y flujo de negocio</p>
+                </div>
+
+                <div style="text-align: center; padding: 20px; background: #f0f7e8; border-radius: 8px;">
+                    <h4 style="color: #2d5016; margin-bottom: 10px;">2️⃣ Contrato & Arranque</h4>
+                    <p style="font-size: 0.95em;">Firmar acuerdo y comenzar desarrollo</p>
+                </div>
+
+                <div style="text-align: center; padding: 20px; background: #f0f7e8; border-radius: 8px;">
+                    <h4 style="color: #2d5016; margin-bottom: 10px;">3️⃣ Soporte Post-Lanzamiento</h4>
+                    <p style="font-size: 0.95em;">30 días incluidos de soporte y ajustes</p>
+                </div>
+            </div>
+
+            <div class="warning-box" style="margin-top: 30px;">
+                <strong>📋 Información Necesaria:</strong>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>Catálogo de insumos (marcas, códigos, precios)</li>
+                    <li>Número WhatsApp Business actual</li>
+                    <li>Estructura de envío (local, nacional, modelo logístico)</li>
+                    <li>Zonas de cobertura principales</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- CTA Final -->
+        <div class="cta-section">
+            <h2>¿Listo para automatizar tus ventas?</h2>
+            <p style="font-size: 1.1em; margin-top: 10px;">Transforma tu negocio agrícola con tecnología que funciona 24/7</p>
+            <button class="cta-button" onclick="window.location.href = 'mailto:tu@email.com?subject=Propuesta Sistema Insumos Agrícolas'">
+                Agendar Reunión Inicial
+            </button>
+            <p style="font-size: 0.95em; margin-top: 20px; opacity: 0.9;">O contáctanos directamente por WhatsApp</p>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p><strong>Kick-Off Development</strong> | Soluciones Web y Automatización</p>
+            <p>El Vigía, Mérida • Venezuela | <span class="highlight">www.kickoffdevelopment.com</span></p>
+            <p style="margin-top: 15px; opacity: 0.8;">Propuesta válida por 30 días. Precios en USD.</p>
+        </div>
+    </div>
+</body>
+</html>

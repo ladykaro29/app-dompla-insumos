@@ -1,0 +1,44 @@
+# Archivos de entorno
+.env
+.env.local
+.env.*.local
+
+# Dependencias
+vendor/
+node_modules/
+
+# Cache
+storage/cache/*
+!storage/cache/.gitkeep
+
+# Logs
+storage/logs/*
+!storage/logs/.gitkeep
+
+# Uploads
+storage/uploads/*
+!storage/uploads/.gitkeep
+
+# Sesiones
+storage/sessions/*
+!storage/sessions/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Binarios
+*.exe
+*.dll
+*.so
+
+# Archivos de OS
+Thumbs.db
+.DS_Store
+
+# SQL Schema (Opcional, a veces se prefiere ignorar y usar herramientas de migración)
+# database/schema.sql
