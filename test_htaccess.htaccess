@@ -1,0 +1,2 @@
+# Disable rewriting to test static file access
+RewriteEngine Off

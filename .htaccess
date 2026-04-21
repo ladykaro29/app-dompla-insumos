@@ -1,0 +1,15 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Redirigir la raíz a public/index.php
+    RewriteRule ^$ public/index.php [L]
+
+    # Redirigir todo lo demás a public/ si no comienza con public/
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteCond %{REQUEST_URI} !^/diag\.php$
+    RewriteCond %{REQUEST_URI} !^/index\.php$
+    RewriteCond %{REQUEST_URI} !^/db_test_final\.php$
+    RewriteCond %{REQUEST_URI} !^/test_dashboard\.php$
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

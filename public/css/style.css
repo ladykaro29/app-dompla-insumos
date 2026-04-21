@@ -1,0 +1,107 @@
+/* 
+  Design System: "The Cultivated Landscape" (Deep Earth)
+  Project: Insumos Dompla
+*/
+
+:root {
+  /* Colors - Tonal Hierarchy */
+  --primary-deep: #173901;
+  --primary-container: #2D5016;
+  --growth: #3B6A00;
+  --harvest: #695F00;
+  
+  /* Surface Philosophy */
+  --bg-base: #F9F9F9;
+  --surface-container: #EEEEEE;
+  --surface-elevated: #FFFFFF;
+  --surface-variant: #E2E2E2;
+  
+  /* Text Colors */
+  --text-on-surface: #1A1C1C;
+  --text-on-surface-variant: #43493D;
+  --text-on-primary: #FFFFFF;
+  
+  /* Semantic Colors */
+  --error: #BA1A1A;
+  --outline: #73796C;
+  --outline-variant: rgba(195, 201, 185, 0.2);
+
+  /* Spacing & Forms */
+  --radius-default: 8px;
+  --radius-xl: 24px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 32px;
+  --spacing-xl: 56px;
+
+  /* Typography */
+  --font-display: 'Manrope', sans-serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+/* Base Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-base);
+  color: var(--text-on-surface);
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  color: var(--primary-deep);
+  letter-spacing: -0.02em;
+}
+
+/* Layout Utilities */
+.glass {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+}
+
+.shadow-ambient {
+  box-shadow: 0 24px 32px rgba(23, 57, 1, 0.08);
+}
+
+/* Components Base */
+.btn-primary {
+  background: linear-gradient(to bottom, var(--primary-deep), var(--primary-container));
+  color: var(--text-on-primary);
+  border: none;
+  padding: 12px 24px;
+  border-radius: var(--radius-default);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.btn-primary:active {
+  transform: scale(0.96);
+}
+
+.card {
+  background: var(--surface-elevated);
+  border-radius: var(--radius-default);
+  padding: var(--spacing-lg);
+  box-shadow: none; /* We use tonal stacking or ambient shadows */
+}
+
+/* Input Styles - "Ghost Border" */
+.input-ghost {
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+  border-radius: var(--radius-default);
+  padding: 12px;
+  transition: border-color 0.3s;
+}
+
+.input-ghost:focus {
+  outline: none;
+  border: 2px solid var(--primary-deep);
+}

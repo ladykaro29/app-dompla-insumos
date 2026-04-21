@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:insumos.domplacampo.com)",
+      "WebFetch(domain:github.com)",
+      "Bash(where node:*)",
+      "Bash(npm --version)",
+      "Bash(uipro init:*)",
+      "Read(//c/Users/troni/.claude/skills/**)",
+      "Bash(mkdir -p \"c:/Users/troni/.claude/skills/ui-ux-pro-max\")",
+      "Bash(mv \"c:/Users/troni/.claude/skills/SKILL.md\" \"c:/Users/troni/.claude/skills/ui-ux-pro-max/\")",
+      "Bash(mv \"c:/Users/troni/.claude/skills/data\" \"c:/Users/troni/.claude/skills/ui-ux-pro-max/\")",
+      "Bash(mv \"c:/Users/troni/.claude/skills/scripts\" \"c:/Users/troni/.claude/skills/ui-ux-pro-max/\")"
+    ]
+  }
+}
