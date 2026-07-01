@@ -257,7 +257,7 @@ include APP_PATH . '/views/layout/sidebar.php';
                             <?php echo $p['stock_actual']; ?> <?php echo htmlspecialchars($p['unidad_medida'] ?? 'uds'); ?>
                         </div>
                         <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;background:<?php echo ($p['tipo_ubicacion_stock'] ?? 'oficina') == 'oficina' ? '#e0f2fe' : '#fef3c7'; ?>;color:<?php echo ($p['tipo_ubicacion_stock'] ?? 'oficina') == 'oficina' ? '#0369a1' : '#92400e'; ?>;">
-                            <?php echo ($p['tipo_ubicacion_stock'] ?? 'oficina') == 'oficina' ? '📍 Oficina' : '🏭 Proveedor'; ?>
+                            <?php echo ($p['tipo_ubicacion_stock'] ?? 'oficina') == 'oficina' ? '📍 Oficina' : '🏭 ' . htmlspecialchars($p['proveedor_nombre'] ?? 'Proveedor'); ?>
                         </span>
                     </div>
                     <div class="stock-visualizer">

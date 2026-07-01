@@ -109,7 +109,28 @@ document.addEventListener('DOMContentLoaded', () => {
     function addMessage(text, sender) {
         const div = document.createElement('div');
         div.className = `chat-widget-bubble ${sender}`;
-        div.textContent = text;
+        
+        if (sender === 'ai') {
+            let htmlText = text.replace(/\[([\s\S]+?)\]\s*\(([\s\S]+?)\)/g, function(match, label, url) {
+                // Remove any newlines or spaces inside the URL itself just in case
+                url = url.replace(/\s+/g, '');
+                if (url.includes('wa.me')) {
+                    let context = "Hola, vengo del Asistente Virtual en la página web. Este es el resumen de mi consulta:\n\n";
+                    chatHistory.forEach(msg => {
+                        context += (msg.role === 'user' ? 'Yo: ' : 'Asistente: ') + msg.content + "\n";
+                    });
+                    let encodedContext = encodeURIComponent(context);
+                    url = url + (url.includes('?') ? '&' : '?') + "text=" + encodedContext;
+                }
+                return `<a href="${url}" target="_blank" style="color: #2d5016; font-weight: bold; text-decoration: underline;">${label}</a>`;
+            });
+            htmlText = htmlText.replace(/\n/g, '<br>');
+            htmlText = htmlText.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+            div.innerHTML = htmlText;
+        } else {
+            div.textContent = text;
+        }
+        
         messagesContainer.appendChild(div);
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
     }
