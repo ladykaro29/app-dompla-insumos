@@ -376,5 +376,8 @@
         </div>
     </footer>
 
+    <!-- Chat Widget IA -->
+    <link rel="stylesheet" href="/css/chat-widget.css">
+    <script src="/js/chat-widget.js"></script>
 </body>
 </html>

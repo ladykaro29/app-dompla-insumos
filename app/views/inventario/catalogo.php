@@ -234,7 +234,16 @@ include APP_PATH . '/views/layout/sidebar.php';
                 <option value="<?php echo $cat['id']; ?>" <?php echo ($categoria_id ?? 0) == $cat['id'] ? 'selected' : ''; ?>><?php echo htmlspecialchars($cat['nombre']); ?></option>
                 <?php endforeach; ?>
             </select>
+            <select name="proveedor" class="form-control-premium" style="min-width: 150px;">
+                <option value="">Casas de Insumo (Proveedores)</option>
+                <?php foreach ($proveedores as $prov): ?>
+                <option value="<?php echo $prov['id']; ?>" <?php echo ($proveedor_id ?? 0) == $prov['id'] ? 'selected' : ''; ?>><?php echo htmlspecialchars($prov['nombre']); ?></option>
+                <?php endforeach; ?>
+            </select>
             <button type="submit" class="btn-primary" style="padding:10px 24px; border-radius: 12px;">Filtrar</button>
+            <?php if (!empty($busqueda) || !empty($categoria_id) || !empty($proveedor_id)): ?>
+            <a href="/inventario/catalogo" style="font-size:13px;color:var(--error);text-decoration:none;font-weight:700;padding: 0 8px;">✕ Limpiar</a>
+            <?php endif; ?>
         </form>
     </div>
     

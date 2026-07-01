@@ -172,11 +172,17 @@ include APP_PATH . '/views/layout/sidebar.php';
             <option value="<?php echo $cat['id']; ?>" <?php echo $categoria_id == $cat['id'] ? 'selected' : ''; ?>><?php echo htmlspecialchars($cat['nombre']); ?></option>
             <?php endforeach; ?>
         </select>
+        <select name="proveedor" class="form-control-premium" style="min-width: 150px;">
+            <option value="">Casas de Insumo (Proveedores)</option>
+            <?php foreach ($proveedores as $prov): ?>
+            <option value="<?php echo $prov['id']; ?>" <?php echo $proveedor_id == $prov['id'] ? 'selected' : ''; ?>><?php echo htmlspecialchars($prov['nombre']); ?></option>
+            <?php endforeach; ?>
+        </select>
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding: 0 12px; font-weight: 600; color: var(--text-on-surface-variant);">
             <input type="checkbox" name="critico" <?php echo $solo_critico ? 'checked' : ''; ?> style="width: 16px; height: 16px; accent-color: var(--primary-deep);"> Crítico
         </label>
         <button type="submit" class="btn-primary" style="padding:10px 24px; border-radius: 12px;">Filtrar</button>
-        <?php if ($busqueda || $categoria_id || $solo_critico): ?>
+        <?php if ($busqueda || $categoria_id || $proveedor_id || $solo_critico): ?>
         <a href="/inventario" style="font-size:13px;color:var(--error);text-decoration:none;font-weight:700;padding: 0 8px;">✕ Limpiar</a>
         <?php endif; ?>
     </form>
@@ -238,6 +244,9 @@ include APP_PATH . '/views/layout/sidebar.php';
                 </td>
                 <td style="font-weight:800;color:var(--primary-deep); font-size: 16px;">
                     $<?php echo number_format($p['precio_venta'], 0, ',', '.'); ?>
+                    <?php if ($p['porcentaje_iva'] == 0): ?>
+                        <div style="font-size:10px; color: #065f46; background: #ecfdf5; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 4px; border: 1px solid #a7f3d0;">EXENTO</div>
+                    <?php endif; ?>
                 </td>
                 <td style="color:var(--text-on-surface-variant);font-size:13px; font-weight: 500;">
                     <?php echo $p['costo_compra'] ? '$' . number_format($p['costo_compra'], 0, ',', '.') : '—'; ?>

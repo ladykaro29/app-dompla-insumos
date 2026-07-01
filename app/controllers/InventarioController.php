@@ -48,19 +48,27 @@ class InventarioController {
     }
 
     public static function index() {
-        $busqueda    = $_GET['q'] ?? '';
+        $busqueda     = $_GET['q'] ?? '';
         $categoria_id = (int)($_GET['categoria'] ?? 0);
+        $proveedor_id = (int)($_GET['proveedor'] ?? 0);
         $solo_critico = isset($_GET['critico']);
-        $productos   = Producto::todos($busqueda, $categoria_id ?: '', $solo_critico);
+        
+        $productos   = Producto::todos($busqueda, $categoria_id ?: '', $solo_critico, $proveedor_id ?: '');
         $categorias  = Producto::categorias();
+        $proveedores = Producto::proveedores();
+        
         include APP_PATH . '/views/inventario/index.php';
     }
 
     public static function catalogo() {
-        $busqueda    = $_GET['q'] ?? '';
+        $busqueda     = $_GET['q'] ?? '';
         $categoria_id = (int)($_GET['categoria'] ?? 0);
-        $productos   = Producto::todos($busqueda, $categoria_id ?: '');
+        $proveedor_id = (int)($_GET['proveedor'] ?? 0);
+        
+        $productos   = Producto::todos($busqueda, $categoria_id ?: '', false, $proveedor_id ?: '');
         $categorias  = Producto::categorias();
+        $proveedores = Producto::proveedores();
+        
         include APP_PATH . '/views/inventario/catalogo.php';
     }
 
@@ -101,6 +109,11 @@ class InventarioController {
             exit();
         }
 
+        // Generar código único si está vacío
+        if (empty(trim($_POST['codigo_barras'] ?? ''))) {
+            $_POST['codigo_barras'] = 'PROD-' . strtoupper(substr(uniqid(), -6));
+        }
+
         try {
             $imagen = self::procesarImagen($_FILES['imagen'] ?? []);
             if ($imagen) {
@@ -119,7 +132,10 @@ class InventarioController {
             exit();
         } catch (Exception $e) {
             error_log("Error al crear producto: " . $e->getMessage());
-            $_SESSION['flash'] = ['type' => 'error', 'message' => 'No se pudo guardar el producto. Verifique que el código no esté duplicado.'];
+            $_SESSION['flash'] = [
+                'type' => 'error', 
+                'message' => 'No se pudo guardar el producto. Detalle técnico: ' . $e->getMessage()
+            ];
             header('Location: /inventario/nuevo');
             exit();
         }
@@ -141,6 +157,11 @@ class InventarioController {
             exit();
         }
 
+        // Generar código único si está vacío (al editar y borrar accidentalmente)
+        if (empty(trim($_POST['codigo_barras'] ?? ''))) {
+            $_POST['codigo_barras'] = 'PROD-' . strtoupper(substr(uniqid(), -6));
+        }
+
         try {
             $imagen = self::procesarImagen($_FILES['imagen'] ?? []);
             if ($imagen) {
@@ -159,7 +180,10 @@ class InventarioController {
             exit();
         } catch (Exception $e) {
             error_log("Error al actualizar producto: " . $e->getMessage());
-            $_SESSION['flash'] = ['type' => 'error', 'message' => 'No se pudo actualizar el producto.'];
+            $_SESSION['flash'] = [
+                'type' => 'error', 
+                'message' => 'No se pudo actualizar el producto. Detalle técnico: ' . $e->getMessage()
+            ];
             header("Location: /inventario/$id/editar");
             exit();
         }

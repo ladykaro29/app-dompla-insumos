@@ -82,7 +82,12 @@ include APP_PATH . '/views/layout/sidebar.php';
             </div>
             <div>
                 <label class="form-label">% IVA</label>
-                <input type="number" name="porcentaje_iva" class="form-input" min="0" max="100" step="0.01" placeholder="16" value="<?php echo htmlspecialchars($_POST['porcentaje_iva'] ?? '0'); ?>" id="pct_iva" oninput="calcPrecio()">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <input type="number" name="porcentaje_iva" class="form-input" min="0" max="100" step="0.01" placeholder="16" value="<?php echo htmlspecialchars($_POST['porcentaje_iva'] ?? '16'); ?>" id="pct_iva" oninput="calcPrecio()">
+                    <label style="font-size:12px;color:var(--text-on-surface-variant);display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap;">
+                        <input type="checkbox" id="exento_check" onchange="toggleExento(this.checked)"> Exento
+                    </label>
+                </div>
             </div>
             <div>
                 <label class="form-label">% Margen ganancia</label>
@@ -140,6 +145,18 @@ include APP_PATH . '/views/layout/sidebar.php';
             </div>
         </div>
 
+        <div class="form-section-title">Información de Lote</div>
+        <div class="form-row">
+            <div>
+                <label class="form-label">Número de Lote</label>
+                <input type="text" name="numero_lote" class="form-input" placeholder="Ej. LOT-2024-001" value="<?php echo htmlspecialchars($_POST['numero_lote'] ?? ''); ?>">
+            </div>
+            <div>
+                <label class="form-label">Fecha de Vencimiento</label>
+                <input type="date" name="fecha_vencimiento" class="form-input" value="<?php echo htmlspecialchars($_POST['fecha_vencimiento'] ?? ''); ?>">
+            </div>
+        </div>
+
         <div class="form-actions">
             <button type="submit" class="btn-primary" style="padding:10px 24px;">Guardar Producto</button>
             <a href="/inventario" style="padding:10px 20px;border-radius:var(--radius-default);background:var(--surface-container);color:var(--text-on-surface);font-weight:600;text-decoration:none;font-size:14px;">Cancelar</a>
@@ -164,6 +181,19 @@ function calcVenta() {
     if (base > 0) {
         document.getElementById("precio_venta").value = (base * (1 + iva / 100)).toFixed(2);
     }
+}
+function toggleExento(isExento) {
+    const ivaInput = document.getElementById("pct_iva");
+    if (isExento) {
+        ivaInput.value = 0;
+        ivaInput.readOnly = true;
+        ivaInput.style.opacity = "0.5";
+    } else {
+        ivaInput.readOnly = false;
+        ivaInput.style.opacity = "1";
+        ivaInput.value = 16;
+    }
+    calcPrecio();
 }
 </script>';
 include APP_PATH . '/views/layout/footer.php'; ?>

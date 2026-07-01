@@ -35,73 +35,223 @@ class Factura {
         );
     }
 
-    public static function siguienteNumero() {
-        $row = Database::fetchOne("SELECT MAX(CAST(SUBSTRING(numero_factura, 5) AS UNSIGNED)) as max_num FROM facturas WHERE numero_factura LIKE 'FAC-%'");
+    public static function siguienteNumero($tipo = 'Factura') {
+        $prefix = ($tipo === 'Factura') ? 'FAC-' : 'NOT-';
+        $row = Database::fetchOne("SELECT MAX(CAST(SUBSTRING(numero_factura, 5) AS UNSIGNED)) as max_num FROM facturas WHERE numero_factura LIKE ?", [$prefix . '%']);
         $siguiente = ($row['max_num'] ?? 0) + 1;
-        return 'FAC-' . str_pad($siguiente, 6, '0', STR_PAD_LEFT);
+        return $prefix . str_pad($siguiente, 6, '0', STR_PAD_LEFT);
     }
 
     public static function crear($datos, $items) {
-        // Calcular totales
-        $subtotal = 0;
-        $total_iva = 0;
-        foreach ($items as $item) {
-            $subtotal += $item['subtotal_sin_iva'];
-            $total_iva += $item['iva_monto'];
+        $db = Database::getConnection();
+        try {
+            $db->beginTransaction();
+
+            $subtotal = $datos['subtotal'] ?? 0;
+            $total_iva = $datos['total_iva'] ?? 0;
+            $total = $datos['total'] ?? 0;
+
+            $sql = "INSERT INTO facturas (numero_factura, numero_control, cliente_id, fecha_factura, subtotal, total_iva, total, metodo_pago, estado, usuario_id, observaciones, descuento, recargo, total_exento, base_imponible, tipo_documento)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            Database::query($sql, [
+                $datos['numero_factura'],
+                $datos['numero_control'] ?? null,
+                $datos['cliente_id'],
+                $datos['fecha_factura'],
+                round($subtotal, 2),
+                round($total_iva, 2),
+                round($total, 2),
+                $datos['metodo_pago'] ?? 'Efectivo',
+                $datos['estado'] ?? 'Pendiente',
+                $datos['usuario_id'],
+                $datos['observaciones'] ?: null,
+                round($datos['descuento'] ?? 0, 2),
+                round($datos['recargo'] ?? 0, 2),
+                round($datos['total_exento'] ?? 0, 2),
+                round($datos['base_imponible'] ?? 0, 2),
+                $datos['tipo_documento'] ?? 'Factura',
+            ]);
+            $factura_id = Database::lastInsertId();
+
+            // Insertar detalle y descontar stock
+            foreach ($items as $item) {
+                Database::query(
+                    "INSERT INTO detalle_facturas (factura_id, producto_id, cantidad, precio_unitario, porcentaje_iva, subtotal) VALUES (?, ?, ?, ?, ?, ?)",
+                    [$factura_id, $item['producto_id'], $item['cantidad'], $item['precio_unitario'], $item['porcentaje_iva'] ?? 0, $item['subtotal_sin_iva'] + $item['iva_monto']]
+                );
+                Database::query(
+                    "UPDATE productos SET stock_actual = stock_actual - ? WHERE id = ?",
+                    [$item['cantidad'], $item['producto_id']]
+                );
+            }
+
+            // Si está pagada, registrar movimiento de caja
+            if (($datos['estado'] ?? 'Pendiente') === 'Pagada') {
+                Database::query(
+                    "INSERT INTO movimientos_caja (fecha, tipo, concepto, monto, factura_id, usuario_id) VALUES (?, 'Ingreso', ?, ?, ?, ?)",
+                    [$datos['fecha_factura'], 'Pago factura ' . $datos['numero_factura'], round($total, 2), $factura_id, $datos['usuario_id']]
+                );
+            }
+
+            $db->commit();
+            return $factura_id;
+        } catch (Exception $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
         }
-        $total = $subtotal + $total_iva;
-
-        $sql = "INSERT INTO facturas (numero_factura, cliente_id, fecha_factura, subtotal, total_iva, total, metodo_pago, estado, usuario_id, observaciones)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        Database::query($sql, [
-            $datos['numero_factura'],
-            $datos['cliente_id'],
-            $datos['fecha_factura'],
-            round($subtotal, 2),
-            round($total_iva, 2),
-            round($total, 2),
-            $datos['metodo_pago'] ?? 'Efectivo',
-            $datos['estado'] ?? 'Pendiente',
-            $datos['usuario_id'],
-            $datos['observaciones'] ?: null,
-        ]);
-        $factura_id = Database::lastInsertId();
-
-        // Insertar detalle y descontar stock
-        foreach ($items as $item) {
-            Database::query(
-                "INSERT INTO detalle_facturas (factura_id, producto_id, cantidad, precio_unitario, subtotal) VALUES (?, ?, ?, ?, ?)",
-                [$factura_id, $item['producto_id'], $item['cantidad'], $item['precio_unitario'], $item['subtotal_sin_iva'] + $item['iva_monto']]
-            );
-            Database::query(
-                "UPDATE productos SET stock_actual = stock_actual - ? WHERE id = ?",
-                [$item['cantidad'], $item['producto_id']]
-            );
-        }
-
-        // Si está pagada, registrar movimiento de caja
-        if (($datos['estado'] ?? 'Pendiente') === 'Pagada') {
-            Database::query(
-                "INSERT INTO movimientos_caja (fecha, tipo, concepto, monto, factura_id, usuario_id) VALUES (?, 'Ingreso', ?, ?, ?, ?)",
-                [$datos['fecha_factura'], 'Pago factura ' . $datos['numero_factura'], round($total, 2), $factura_id, $datos['usuario_id']]
-            );
-        }
-
-        return $factura_id;
     }
 
     public static function anular($id, $usuario_id) {
         $factura = self::porId($id);
         if (!$factura || $factura['estado'] === 'Anulada') return false;
 
-        // Devolver stock
-        $items = self::detalle($id);
-        foreach ($items as $item) {
-            Database::query("UPDATE productos SET stock_actual = stock_actual + ? WHERE id = ?", [$item['cantidad'], $item['producto_id']]);
-        }
+        $db = Database::getConnection();
+        try {
+            $db->beginTransaction();
 
-        Database::query("UPDATE facturas SET estado='Anulada' WHERE id=?", [$id]);
-        return true;
+            // Devolver stock
+            $items = self::detalle($id);
+            foreach ($items as $item) {
+                Database::query("UPDATE productos SET stock_actual = stock_actual + ? WHERE id = ?", [$item['cantidad'], $item['producto_id']]);
+            }
+
+            // Eliminar movimiento de caja si existía
+            Database::query("DELETE FROM movimientos_caja WHERE factura_id = ?", [$id]);
+
+            // Actualizar estado de la factura
+            Database::query("UPDATE facturas SET estado='Anulada' WHERE id=?", [$id]);
+
+            $db->commit();
+            return true;
+        } catch (Exception $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    public static function actualizar($id, $datos, $items) {
+        $db = Database::getConnection();
+        try {
+            $db->beginTransaction();
+
+            $old_factura = self::porId($id);
+            if (!$old_factura) {
+                throw new Exception("Factura no encontrada.");
+            }
+
+            // Devolver stock anterior si no estaba anulada
+            if ($old_factura['estado'] !== 'Anulada') {
+                $old_items = self::detalle($id);
+                foreach ($old_items as $item) {
+                    Database::query("UPDATE productos SET stock_actual = stock_actual + ? WHERE id = ?", [$item['cantidad'], $item['producto_id']]);
+                }
+            }
+
+            // Eliminar detalle_facturas antiguo
+            Database::query("DELETE FROM detalle_facturas WHERE factura_id = ?", [$id]);
+
+            // Actualizar tabla facturas
+            $sql = "UPDATE facturas SET 
+                        cliente_id = ?, 
+                        fecha_factura = ?, 
+                        subtotal = ?, 
+                        total_iva = ?, 
+                        total = ?, 
+                        metodo_pago = ?, 
+                        estado = ?, 
+                        observaciones = ?, 
+                        descuento = ?, 
+                        recargo = ?, 
+                        total_exento = ?, 
+                        base_imponible = ?, 
+                        tipo_documento = ? 
+                    WHERE id = ?";
+            
+            Database::query($sql, [
+                $datos['cliente_id'],
+                $datos['fecha_factura'],
+                round($datos['subtotal'], 2),
+                round($datos['total_iva'], 2),
+                round($datos['total'], 2),
+                $datos['metodo_pago'] ?? 'Efectivo',
+                $datos['estado'] ?? 'Pendiente',
+                $datos['observaciones'] ?: null,
+                round($datos['descuento'] ?? 0, 2),
+                round($datos['recargo'] ?? 0, 2),
+                round($datos['total_exento'] ?? 0, 2),
+                round($datos['base_imponible'] ?? 0, 2),
+                $datos['tipo_documento'] ?? 'Factura',
+                $id
+            ]);
+
+            // Insertar nuevo detalle_facturas y descontar stock si el nuevo estado no es Anulada
+            foreach ($items as $item) {
+                Database::query(
+                    "INSERT INTO detalle_facturas (factura_id, producto_id, cantidad, precio_unitario, porcentaje_iva, subtotal) VALUES (?, ?, ?, ?, ?, ?)",
+                    [$id, $item['producto_id'], $item['cantidad'], $item['precio_unitario'], $item['porcentaje_iva'] ?? 0, $item['subtotal_sin_iva'] + $item['iva_monto']]
+                );
+                if (($datos['estado'] ?? 'Pendiente') !== 'Anulada') {
+                    Database::query(
+                        "UPDATE productos SET stock_actual = stock_actual - ? WHERE id = ?",
+                        [$item['cantidad'], $item['producto_id']]
+                    );
+                }
+            }
+
+            // Manejar movimiento de caja
+            Database::query("DELETE FROM movimientos_caja WHERE factura_id = ?", [$id]);
+            if (($datos['estado'] ?? 'Pendiente') === 'Pagada') {
+                Database::query(
+                    "INSERT INTO movimientos_caja (fecha, tipo, concepto, monto, factura_id, usuario_id) VALUES (?, 'Ingreso', ?, ?, ?, ?)",
+                    [$datos['fecha_factura'], 'Pago factura ' . $old_factura['numero_factura'], round($datos['total'], 2), $id, $datos['usuario_id']]
+                );
+            }
+
+            $db->commit();
+            return true;
+        } catch (Exception $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    public static function eliminar($id) {
+        $db = Database::getConnection();
+        try {
+            $db->beginTransaction();
+
+            $factura = self::porId($id);
+            if (!$factura) {
+                return false;
+            }
+
+            // Devolver stock si no estaba anulada
+            if ($factura['estado'] !== 'Anulada') {
+                $items = self::detalle($id);
+                foreach ($items as $item) {
+                    Database::query("UPDATE productos SET stock_actual = stock_actual + ? WHERE id = ?", [$item['cantidad'], $item['producto_id']]);
+                }
+            }
+
+            // Eliminar dependencias
+            Database::query("DELETE FROM movimientos_caja WHERE factura_id = ?", [$id]);
+            Database::query("DELETE FROM cuentas_por_cobrar WHERE factura_id = ?", [$id]);
+            Database::query("DELETE FROM facturas WHERE id = ?", [$id]); // Cascades to detalle_facturas
+
+            $db->commit();
+            return true;
+        } catch (Exception $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
     }
 
     // Estadísticas para el dashboard

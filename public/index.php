@@ -66,6 +66,9 @@ require_once APP_PATH . '/controllers/DashboardController.php';
 require_once APP_PATH . '/controllers/ClientesController.php';
 require_once APP_PATH . '/controllers/InventarioController.php';
 require_once APP_PATH . '/controllers/FacturacionController.php';
+require_once APP_PATH . '/controllers/FinanzasController.php';
+require_once APP_PATH . '/controllers/ChatController.php';
+require_once APP_PATH . '/controllers/PublicController.php';
 
 // Helper: requerir auth
 function requireAuth() {
@@ -77,8 +80,12 @@ function requireAuth() {
 
 // ─── RUTAS ───────────────────────────────────────────────────────────────────
 
-// Auth
+// Public Landing Page
 if ($uri === '/' || $uri === '') {
+    PublicController::landing();
+
+// Auth
+} elseif ($uri === '/login' && $method === 'GET') {
     AuthController::showLogin();
 
 } elseif ($uri === '/login' && $method === 'POST') {
@@ -179,9 +186,52 @@ if ($uri === '/' || $uri === '') {
     requireAuth();
     FacturacionController::ver((int)$m[1]);
 
+} elseif (preg_match('#^/facturacion/(\d+)/editar$#', $uri, $m)) {
+    requireAuth();
+    if ($method === 'GET') FacturacionController::editar((int)$m[1]);
+    else FacturacionController::actualizar((int)$m[1]);
+
 } elseif (preg_match('#^/facturacion/(\d+)/anular$#', $uri, $m) && $method === 'POST') {
     requireAuth();
     FacturacionController::anular((int)$m[1]);
+
+} elseif (preg_match('#^/facturacion/(\d+)/eliminar$#', $uri, $m) && $method === 'POST') {
+    requireAuth();
+    FacturacionController::eliminar((int)$m[1]);
+
+// ── FINANZAS (GASTOS E INGRESOS) ──────────────────────────────────────────────
+} elseif ($uri === '/finanzas') {
+    requireAuth();
+    FinanzasController::index();
+
+} elseif ($uri === '/finanzas/nuevo' && $method === 'GET') {
+    requireAuth();
+    FinanzasController::nuevo();
+
+} elseif ($uri === '/finanzas/nuevo' && $method === 'POST') {
+    requireAuth();
+    FinanzasController::guardar();
+
+} elseif (preg_match('#^/finanzas/(\d+)/editar$#', $uri, $m)) {
+    requireAuth();
+    if ($method === 'GET') FinanzasController::editar((int)$m[1]);
+    else FinanzasController::guardar();
+
+} elseif (preg_match('#^/finanzas/(\d+)/eliminar$#', $uri, $m) && $method === 'POST') {
+    requireAuth();
+    FinanzasController::eliminar((int)$m[1]);
+
+// Rutas del Asistente de IA (Chat)
+} elseif ($uri === '/asesor-ia' && $method === 'GET') {
+    requireAuth();
+    ChatController::vistaInterno();
+
+} elseif ($uri === '/api/chat/interno' && $method === 'POST') {
+    requireAuth();
+    ChatController::apiInterno();
+
+} elseif ($uri === '/api/chat/publico' && $method === 'POST') {
+    ChatController::apiPublico();
 
 // API - para autocomplete (JSON)
 } elseif ($uri === '/api/clientes/buscar') {
@@ -191,6 +241,13 @@ if ($uri === '/' || $uri === '') {
 } elseif ($uri === '/api/productos/buscar') {
     requireAuth();
     InventarioController::buscarJson();
+
+} elseif ($uri === '/api/facturacion/siguiente-numero') {
+    requireAuth();
+    FacturacionController::siguienteNumeroJson();
+
+} elseif ($uri === '/migrate') {
+    require_once BASE_PATH . '/migrate_db.php';
 
 // 404
 } else {

@@ -39,18 +39,32 @@ include APP_PATH . '/views/layout/sidebar.php';
 
 <form method="POST" action="/facturacion/nueva" id="invoice-form">
 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
-<input type="hidden" name="numero_factura" value="<?php echo htmlspecialchars($numero); ?>">
 
 <div class="invoice-grid">
 
     <!-- Panel izquierdo: datos + items -->
     <div>
         <div class="form-card shadow-ambient" style="margin-bottom:20px;">
-            <div class="section-title">Datos de la Venta</div>
+            <div class="section-title">Información del Documento</div>
+            
             <div class="form-row">
                 <div>
-                    <label class="form-label">N° Factura</label>
-                    <input type="text" class="form-input" value="<?php echo htmlspecialchars($numero); ?>" readonly style="opacity:0.6;cursor:not-allowed;">
+                    <label class="form-label">Tipo de Documento</label>
+                    <select name="tipo_documento" id="tipo_documento" class="form-input" onchange="updateDocNumber(this.value)">
+                        <option value="Factura">Factura</option>
+                        <option value="Nota de Entrega">Nota de Entrega</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">N° Documento</label>
+                    <input type="text" name="numero_factura" id="doc_numero" class="form-input" value="<?php echo htmlspecialchars($numero); ?>" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div>
+                    <label class="form-label">N° Control</label>
+                    <input type="text" name="numero_control" id="doc_control" class="form-input" placeholder="00-000000" value="00-<?php echo substr($numero, 4); ?>">
                 </div>
                 <div>
                     <label class="form-label">Fecha *</label>
@@ -87,9 +101,9 @@ include APP_PATH . '/views/layout/sidebar.php';
                 </div>
             </div>
 
-            <div>
+            <div style="margin-bottom:16px;">
                 <label class="form-label">Observaciones</label>
-                <textarea name="observaciones" class="form-input" rows="2" placeholder="Nota adicional..."></textarea>
+                <input type="text" name="observaciones" class="form-input" placeholder="Nota adicional...">
             </div>
         </div>
 
@@ -111,9 +125,9 @@ include APP_PATH . '/views/layout/sidebar.php';
                         <tr>
                             <th style="min-width:180px;">Producto</th>
                             <th style="width:70px;">Cant.</th>
-                            <th style="width:100px;">Precio</th>
-                            <th style="width:80px;">IVA %</th>
-                            <th style="width:100px;">Subtotal</th>
+                            <th style="width:100px;">Precio Unit.</th>
+                            <th style="width:80px;">Alic. %</th>
+                            <th style="width:100px;">Valor</th>
                             <th style="width:36px;"></th>
                         </tr>
                     </thead>
@@ -133,15 +147,33 @@ include APP_PATH . '/views/layout/sidebar.php';
             <div class="section-title" style="margin-top:0;">Resumen</div>
 
             <div class="summary-row">
-                <span style="color:var(--text-on-surface-variant);">Subtotal (sin IVA)</span>
+                <span style="color:var(--text-on-surface-variant);">SUB-TOTAL</span>
                 <span id="summary-subtotal">$0.00</span>
+            </div>
+            <div class="summary-row">
+                <span style="color:var(--text-on-surface-variant);">TOTAL EXENTO</span>
+                <span id="summary-exento">$0.00</span>
+            </div>
+            <div class="summary-row">
+                <span style="color:var(--text-on-surface-variant);">BASE IMPONIBLE</span>
+                <span id="summary-base">$0.00</span>
             </div>
             <div class="summary-row">
                 <span style="color:var(--text-on-surface-variant);">IVA</span>
                 <span id="summary-iva">$0.00</span>
             </div>
+            <div style="border-top:1px solid var(--surface-variant);margin:8px 0;padding-top:8px;">
+                <div class="summary-row">
+                    <span style="color:var(--text-on-surface-variant);">RECARGO (+)</span>
+                    <input type="number" name="recargo" id="input-recargo" value="0" step="0.01" class="form-input" style="width:80px;padding:4px;text-align:right;" oninput="updateTotals()">
+                </div>
+                <div class="summary-row">
+                    <span style="color:var(--text-on-surface-variant);">DESCUENTO (-)</span>
+                    <input type="number" name="descuento" id="input-descuento" value="0" step="0.01" class="form-input" style="width:80px;padding:4px;text-align:right;" oninput="updateTotals()">
+                </div>
+            </div>
             <div class="summary-row total">
-                <span>Total</span>
+                <span>VALOR TOTAL</span>
                 <span id="summary-total">$0.00</span>
             </div>
 
@@ -156,6 +188,21 @@ include APP_PATH . '/views/layout/sidebar.php';
 </form>
 
 <?php $extraJS = '<script>
+let itemCount = 0;
+
+async function updateDocNumber(tipo) {
+    try {
+        const response = await fetch(`/api/facturacion/siguiente-numero?tipo=${encodeURIComponent(tipo)}`);
+        const data = await response.json();
+        if (data.numero) {
+            document.getElementById("doc_numero").value = data.numero;
+            document.getElementById("doc_control").value = "00-" + data.numero.split("-")[1];
+        }
+    } catch (error) {
+        console.error("Error fetching next number:", error);
+    }
+}
+
 // ── Cliente autocomplete ────────────────────────────────────────────────────
 let clienteTimeout;
 const clienteInput  = document.getElementById("cliente-search");
@@ -195,7 +242,6 @@ clienteInput.addEventListener("input", function() {
 let productoTimeout;
 const productoSearch = document.getElementById("producto-search");
 const productoList   = document.getElementById("producto-list");
-let itemCount = 0;
 
 productoSearch.addEventListener("input", function() {
     clearTimeout(productoTimeout);
@@ -230,14 +276,24 @@ function addItem(p) {
     const idx = itemCount++;
     const tr = document.createElement("tr");
     tr.id = "item-" + idx;
+    const initialIva = parseFloat(p.porcentaje_iva) || 0;
+    const isChecked = (initialIva === 0) ? "checked" : "";
+    
     tr.innerHTML = `
         <td><span style="font-size:13px;font-weight:500;">${p.nombre}</span>
             <input type="hidden" name="producto_id[]" value="${p.id}">
-            <input type="hidden" name="pct_iva[]" value="0" class="pct-iva-${idx}">
+            <input type="hidden" name="pct_iva[]" value="${initialIva}" class="pct-iva-${idx}">
         </td>
         <td><input type="number" name="cantidad[]" value="1" min="1" max="${p.stock_actual}" class="form-input" style="width:65px;padding:6px;text-align:center;" oninput="recalc(${idx})"></td>
         <td><input type="number" name="precio_unitario[]" value="${parseFloat(p.precio_venta).toFixed(2)}" min="0" step="0.01" class="form-input" style="width:90px;padding:6px;" oninput="recalc(${idx})"></td>
-        <td><input type="number" value="0" min="0" max="100" step="0.01" class="form-input" style="width:70px;padding:6px;" oninput="updateIva(${idx}, this.value); recalc(${idx})"></td>
+        <td>
+            <div style="display:flex;align-items:center;gap:4px;">
+                <input type="number" id="iva-input-${idx}" value="${initialIva}" min="0" max="100" step="0.01" class="form-input" style="width:60px;padding:6px;" oninput="updateIva(${idx}, this.value); recalc(${idx})">
+                <label style="font-size:10px;color:var(--text-on-surface-variant);display:flex;align-items:center;gap:2px;cursor:pointer;">
+                    <input type="checkbox" onchange="toggleExento(${idx}, this.checked)" ${isChecked}> Exento
+                </label>
+            </div>
+        </td>
         <td id="subtotal-${idx}" style="font-weight:600;text-align:right;">$${parseFloat(p.precio_venta).toFixed(2)}</td>
         <td><button type="button" class="item-remove" onclick="removeItem(${idx})">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -245,6 +301,21 @@ function addItem(p) {
     `;
     document.getElementById("items-body").appendChild(tr);
     updateTotals();
+}
+
+function toggleExento(idx, isExento) {
+    const ivaInput = document.getElementById("iva-input-" + idx);
+    if (isExento) {
+        ivaInput.value = 0;
+        ivaInput.readOnly = true;
+        ivaInput.style.opacity = "0.5";
+    } else {
+        ivaInput.readOnly = false;
+        ivaInput.style.opacity = "1";
+        ivaInput.value = 16;
+    }
+    updateIva(idx, ivaInput.value);
+    recalc(idx);
 }
 
 function updateIva(idx, val) {
@@ -274,19 +345,35 @@ function removeItem(idx) {
 }
 
 function updateTotals() {
-    let subtotal = 0, iva = 0;
+    let subtotal = 0, iva = 0, exento = 0, base = 0;
     document.querySelectorAll("#items-body tr[id^=item-]").forEach(row => {
         const cant   = parseFloat(row.querySelector("input[name=\'cantidad[]\']").value) || 0;
         const precio = parseFloat(row.querySelector("input[name=\'precio_unitario[]\']").value) || 0;
         const pctIva = parseFloat(row.querySelector("input[min=\'0\'][max=\'100\']").value) || 0;
-        const gross  = cant * precio;
-        const ivaAmt = gross * (pctIva / (100 + pctIva));
-        subtotal += gross - ivaAmt;
-        iva += ivaAmt;
+        
+        const grossLine = cant * precio;
+        const lineSinIva = grossLine / (1 + pctIva / 100);
+        const lineIva = grossLine - lineSinIva;
+
+        if (pctIva === 0) {
+            exento += grossLine;
+        } else {
+            base += lineSinIva;
+        }
+
+        subtotal += lineSinIva;
+        iva += lineIva;
     });
+
+    const recargo   = parseFloat(document.getElementById("input-recargo").value) || 0;
+    const descuento = parseFloat(document.getElementById("input-descuento").value) || 0;
+    const total     = (subtotal + iva) + recargo - descuento;
+
     document.getElementById("summary-subtotal").textContent = "$" + subtotal.toFixed(2);
-    document.getElementById("summary-iva").textContent       = "$" + iva.toFixed(2);
-    document.getElementById("summary-total").textContent     = "$" + (subtotal + iva).toFixed(2);
+    document.getElementById("summary-exento").textContent   = "$" + exento.toFixed(2);
+    document.getElementById("summary-base").textContent     = "$" + base.toFixed(2);
+    document.getElementById("summary-iva").textContent      = "$" + iva.toFixed(2);
+    document.getElementById("summary-total").textContent    = "$" + total.toFixed(2);
 }
 
 // Cerrar listas al click fuera

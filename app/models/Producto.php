@@ -1,9 +1,10 @@
 <?php
 class Producto {
-    public static function todos($busqueda = '', $categoria_id = '', $solo_critico = false) {
-        $sql = "SELECT p.*, c.nombre as categoria_nombre
+    public static function todos($busqueda = '', $categoria_id = '', $solo_critico = false, $proveedor_id = '') {
+        $sql = "SELECT p.*, c.nombre as categoria_nombre, prov.nombre as proveedor_nombre
                 FROM productos p
                 LEFT JOIN categorias c ON c.id = p.categoria_id
+                LEFT JOIN proveedores prov ON prov.id = p.proveedor_id
                 WHERE p.activo = 1";
         $params = [];
 
@@ -15,6 +16,10 @@ class Producto {
         if ($categoria_id) {
             $sql .= " AND p.categoria_id = ?";
             $params[] = $categoria_id;
+        }
+        if ($proveedor_id) {
+            $sql .= " AND p.proveedor_id = ?";
+            $params[] = $proveedor_id;
         }
         if ($solo_critico) {
             $sql .= " AND p.stock_actual <= p.stock_minimo";
@@ -31,52 +36,72 @@ class Producto {
     }
 
     public static function crear($datos) {
-        $sql = "INSERT INTO productos (codigo_barras, nombre, descripcion, categoria_id, precio_base, porcentaje_iva, precio_venta, costo_compra, margen_ganancia, stock_actual, stock_minimo, stock_maximo, unidad_medida, ubicacion, proveedor_id, numero_lote, imagen, tipo_ubicacion_stock)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO productos (codigo_barras, nombre, descripcion, categoria_id, precio_base, porcentaje_iva, precio_venta, costo_compra, margen_ganancia, stock_actual, stock_minimo, stock_maximo, unidad_medida, ubicacion, proveedor_id, numero_lote, fecha_vencimiento, imagen, tipo_ubicacion_stock)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        
+        // Sanitización de campos numéricos y nulos
+        $precio_base = (isset($datos['precio_base']) && $datos['precio_base'] !== '') ? (float)$datos['precio_base'] : 0;
+        $porcentaje_iva = (isset($datos['porcentaje_iva']) && $datos['porcentaje_iva'] !== '') ? (float)$datos['porcentaje_iva'] : 0;
+        $precio_venta = (isset($datos['precio_venta']) && $datos['precio_venta'] !== '') ? (float)$datos['precio_venta'] : 0;
+        $stock_actual = (isset($datos['stock_actual']) && $datos['stock_actual'] !== '') ? (int)$datos['stock_actual'] : 0;
+        $stock_minimo = (isset($datos['stock_minimo']) && $datos['stock_minimo'] !== '') ? (int)$datos['stock_minimo'] : 10;
+        $stock_maximo = (isset($datos['stock_maximo']) && $datos['stock_maximo'] !== '') ? (int)$datos['stock_maximo'] : 100;
+
         Database::query($sql, [
-            $datos['codigo_barras'] ?: null,
+            ($datos['codigo_barras'] ?: null),
             $datos['nombre'],
-            $datos['descripcion'] ?: null,
-            $datos['categoria_id'] ?: null,
-            $datos['precio_base'] ?? 0,
-            $datos['porcentaje_iva'] ?? 0,
-            $datos['precio_venta'] ?? 0,
-            $datos['costo_compra'] ?: null,
-            $datos['margen_ganancia'] ?: null,
-            $datos['stock_actual'] ?? 0,
-            $datos['stock_minimo'] ?? 10,
-            $datos['stock_maximo'] ?? 100,
-            $datos['unidad_medida'] ?: null,
-            $datos['ubicacion'] ?: null,
-            $datos['proveedor_id'] ?: null,
-            $datos['numero_lote'] ?: null,
-            $datos['imagen'] ?: null,
-            $datos['tipo_ubicacion_stock'] ?? 'oficina',
+            ($datos['descripcion'] ?: null),
+            ($datos['categoria_id'] ?: null),
+            $precio_base,
+            $porcentaje_iva,
+            $precio_venta,
+            ($datos['costo_compra'] ?: null),
+            ($datos['margen_ganancia'] ?: null),
+            $stock_actual,
+            $stock_minimo,
+            $stock_maximo,
+            ($datos['unidad_medida'] ?: null),
+            ($datos['ubicacion'] ?: null),
+            ($datos['proveedor_id'] ?: null),
+            ($datos['numero_lote'] ?: null),
+            ($datos['fecha_vencimiento'] ?: null),
+            ($datos['imagen'] ?: null),
+            ($datos['tipo_ubicacion_stock'] ?? 'oficina'),
         ]);
         return Database::lastInsertId();
     }
 
     public static function actualizar($id, $datos) {
-        $sql = "UPDATE productos SET codigo_barras=?, nombre=?, descripcion=?, categoria_id=?, precio_base=?, porcentaje_iva=?, precio_venta=?, costo_compra=?, margen_ganancia=?, stock_actual=?, stock_minimo=?, stock_maximo=?, unidad_medida=?, ubicacion=?, proveedor_id=?, numero_lote=?, imagen=?, tipo_ubicacion_stock=? WHERE id=?";
+        $sql = "UPDATE productos SET codigo_barras=?, nombre=?, descripcion=?, categoria_id=?, precio_base=?, porcentaje_iva=?, precio_venta=?, costo_compra=?, margen_ganancia=?, stock_actual=?, stock_minimo=?, stock_maximo=?, unidad_medida=?, ubicacion=?, proveedor_id=?, numero_lote=?, fecha_vencimiento=?, imagen=?, tipo_ubicacion_stock=? WHERE id=?";
+        
+        // Sanitización de campos numéricos y nulos
+        $precio_base = (isset($datos['precio_base']) && $datos['precio_base'] !== '') ? (float)$datos['precio_base'] : 0;
+        $porcentaje_iva = (isset($datos['porcentaje_iva']) && $datos['porcentaje_iva'] !== '') ? (float)$datos['porcentaje_iva'] : 0;
+        $precio_venta = (isset($datos['precio_venta']) && $datos['precio_venta'] !== '') ? (float)$datos['precio_venta'] : 0;
+        $stock_actual = (isset($datos['stock_actual']) && $datos['stock_actual'] !== '') ? (int)$datos['stock_actual'] : 0;
+        $stock_minimo = (isset($datos['stock_minimo']) && $datos['stock_minimo'] !== '') ? (int)$datos['stock_minimo'] : 10;
+        $stock_maximo = (isset($datos['stock_maximo']) && $datos['stock_maximo'] !== '') ? (int)$datos['stock_maximo'] : 100;
+
         Database::query($sql, [
-            $datos['codigo_barras'] ?: null,
+            ($datos['codigo_barras'] ?: null),
             $datos['nombre'],
-            $datos['descripcion'] ?: null,
-            $datos['categoria_id'] ?: null,
-            $datos['precio_base'] ?? 0,
-            $datos['porcentaje_iva'] ?? 0,
-            $datos['precio_venta'] ?? 0,
-            $datos['costo_compra'] ?: null,
-            $datos['margen_ganancia'] ?: null,
-            $datos['stock_actual'] ?? 0,
-            $datos['stock_minimo'] ?? 10,
-            $datos['stock_maximo'] ?? 100,
-            $datos['unidad_medida'] ?: null,
-            $datos['ubicacion'] ?: null,
-            $datos['proveedor_id'] ?: null,
-            $datos['numero_lote'] ?: null,
-            $datos['imagen'] ?: null,
-            $datos['tipo_ubicacion_stock'] ?? 'oficina',
+            ($datos['descripcion'] ?: null),
+            ($datos['categoria_id'] ?: null),
+            $precio_base,
+            $porcentaje_iva,
+            $precio_venta,
+            ($datos['costo_compra'] ?: null),
+            ($datos['margen_ganancia'] ?: null),
+            $stock_actual,
+            $stock_minimo,
+            $stock_maximo,
+            ($datos['unidad_medida'] ?: null),
+            ($datos['ubicacion'] ?: null),
+            ($datos['proveedor_id'] ?: null),
+            ($datos['numero_lote'] ?: null),
+            ($datos['fecha_vencimiento'] ?: null),
+            ($datos['imagen'] ?: null),
+            ($datos['tipo_ubicacion_stock'] ?? 'oficina'),
             $id,
         ]);
     }
@@ -100,7 +125,7 @@ class Producto {
     public static function buscarJson($q) {
         $like = "%$q%";
         return Database::fetchAll(
-            "SELECT id, nombre, precio_venta, stock_actual, unidad_medida FROM productos WHERE activo=1 AND (nombre LIKE ? OR codigo_barras LIKE ?) LIMIT 10",
+            "SELECT id, nombre, precio_venta, stock_actual, unidad_medida, porcentaje_iva FROM productos WHERE activo=1 AND (nombre LIKE ? OR codigo_barras LIKE ?) LIMIT 10",
             [$like, $like]
         );
     }
