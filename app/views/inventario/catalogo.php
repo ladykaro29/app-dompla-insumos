@@ -220,14 +220,14 @@ $extraCSS = '<style>
 include APP_PATH . '/views/layout/sidebar.php';
 ?>
 
-<div class="toolbar">
-    <div style="display:flex; gap: 16px; align-items:center;">
+<div class="toolbar" style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; margin-bottom: 24px; background: white; padding: 16px; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid var(--surface-variant);">
+    <div style="display:flex; flex-wrap: wrap; gap: 16px; align-items:center; flex: 1;">
         <div class="view-toggle">
             <a href="/inventario" class="toggle-btn">Lista</a>
             <a href="/inventario/catalogo" class="toggle-btn active">Cuadrícula</a>
         </div>
-        <form method="GET" class="search-filter-group" style="margin-bottom:0;">
-            <input type="text" name="q" value="<?php echo htmlspecialchars($busqueda ?? ''); ?>" class="form-control-premium" placeholder="Buscar en catálogo...">
+        <form method="GET" class="search-filter-group" style="margin-bottom:0; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+            <input type="text" name="q" value="<?php echo htmlspecialchars($busqueda ?? ''); ?>" class="form-control-premium" placeholder="Buscar en catálogo..." style="min-width: 200px;">
             <select name="categoria" class="form-control-premium" style="min-width: 150px;">
                 <option value="">Categorías</option>
                 <?php foreach ($categorias as $cat): ?>
@@ -247,7 +247,7 @@ include APP_PATH . '/views/layout/sidebar.php';
         </form>
     </div>
     
-    <div class="toolbar-links">
+    <div class="toolbar-links" style="display: flex; gap: 12px; flex-wrap: wrap;">
         <a href="/inventario/categorias" class="btn-secondary">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
             Categorías
@@ -281,7 +281,7 @@ include APP_PATH . '/views/layout/sidebar.php';
             <?php endif; ?>
             
             <div class="product-image-placeholder">
-                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V7a5 5 0 0 1 10 0v4"/><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
             </div>
             
             <div class="product-content">
