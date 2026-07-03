@@ -233,6 +233,10 @@ if ($uri === '/' || $uri === '') {
 } elseif ($uri === '/api/chat/publico' && $method === 'POST') {
     ChatController::apiPublico();
 
+// API - Public endpoint para n8n / IA externa
+} elseif ($uri === '/api/public/productos') {
+    PublicController::apiProductos();
+
 // API - para autocomplete (JSON)
 } elseif ($uri === '/api/clientes/buscar') {
     requireAuth();
