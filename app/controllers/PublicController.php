@@ -12,6 +12,17 @@ class PublicController {
         header('Content-Type: application/json');
         header('Access-Control-Allow-Origin: *'); // Permitir acceso desde n8n
         
+        // Verificación de seguridad mediante API KEY
+        $headers = getallheaders();
+        $authHeader = $headers['Authorization'] ?? '';
+        $expectedKey = getenv('N8N_API_KEY');
+        
+        if (empty($expectedKey) || $authHeader !== "Bearer " . $expectedKey) {
+            http_response_code(401);
+            echo json_encode(['error' => 'No autorizado. Token inválido o ausente.']);
+            exit;
+        }
+        
         $busqueda = $_GET['q'] ?? '';
         
         $productos = Producto::todos($busqueda);
